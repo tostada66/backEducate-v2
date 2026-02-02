@@ -48,6 +48,9 @@ use App\Http\Controllers\Api\JuegoMecanografiaController;
 // 🆕 NOTIFICACIONES
 use App\Http\Controllers\Api\NotificacionController;
 
+// ✅ NUEVO: Validación DNS del correo
+use App\Http\Controllers\Api\Auth\EmailValidationController;
+
 // ======================================================
 // 🔹 HEALTH CHECK
 // ======================================================
@@ -57,6 +60,11 @@ Route::get('/ping', fn () => response()->json(['pong' => true]));
 // 🔹 PÚBLICAS (sin autenticación)
 // ======================================================
 Route::withoutMiddleware([EnsureFrontendRequestsAreStateful::class])->group(function () {
+
+    // ✅ NUEVO: Validar correo con email:rfc,dns (para bloquear antes de pasar de página)
+    Route::post('/auth/validate-email', [EmailValidationController::class, 'validateEmail'])
+        ->middleware('throttle:30,1')
+        ->name('api.auth.validate-email');
 
     // 🧾 Registro general
     Route::post('/register', [RegisteredUserController::class, 'store'])
